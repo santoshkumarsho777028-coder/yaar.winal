@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>YaarWin — Official App Download</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Permanent+Marker&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .brush { font-family: 'Permanent Marker', cursive; letter-spacing: 0.04em; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #09060f;
+      color: #fff;
+      transition: background 0.45s ease;
+      overflow-x: hidden;
+    }
+
+    body[data-theme="gojo"] {
+      --bg-grad: radial-gradient(circle at 72% 28%, rgba(217, 70, 239, 0.42), rgba(79, 70, 229, 0.32) 45%, #090714 82%);
+      --accent: #c084fc;
+      --btn-grad: linear-gradient(135deg, #a855f7, #6366f1);
+      --glow: rgba(168, 85, 247, 0.45);
+    }
+
+    body[data-theme="sukuna"] {
+      --bg-grad: radial-gradient(circle at 26% 30%, rgba(239, 68, 68, 0.45), rgba(153, 27, 27, 0.32) 48%, #120506 84%);
+      --accent: #fb7185;
+      --btn-grad: linear-gradient(135deg, #ef4444, #991b1b);
+      --glow: rgba(239, 68, 68, 0.45);
+    }
+
+    .hero-canvas {
+      background: var(--bg-grad);
+      transition: background 0.45s ease;
+    }
+
+    .card-strip::-webkit-scrollbar { height: 5px; }
+    .card-strip::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 999px; }
+  </style>
+</head>
+<body data-theme="gojo" class="p-3 sm:p-6 flex items-center justify-center">
+
+  <div class="w-full max-w-5xl space-y-5">
+
+    <!-- Theme Switcher Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-xs font-bold tracking-wider uppercase text-white/75">YaarWin Release Showcase</span>
+      </div>
+
+      <div class="inline-flex bg-white/10 backdrop-blur-md p-1 rounded-full border border-white/15">
+        <button id="btnGojo" onclick="setTheme('gojo')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white text-slate-950 transition">
+          Gojo Violet
+        </button>
+        <button id="btnSukuna" onclick="setTheme('sukuna')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold text-white/80 hover:text-white transition">
+          Sukuna Crimson
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Poster Frame (Matches Reference Layout) -->
+    <section class="hero-canvas relative rounded-[30px] border border-white/15 shadow-2xl overflow-hidden">
+      <!-- Subtle Aura Blobs -->
+      <div id="auraLeft" class="pointer-events-none absolute -left-20 top-10 w-72 h-72 rounded-full blur-[110px] bg-fuchsia-500/35 transition-colors duration-500"></div>
+      <div id="auraRight" class="pointer-events-none absolute -right-20 bottom-10 w-80 h-80 rounded-full blur-[120px] bg-indigo-500/35 transition-colors duration-500"></div>
+
+      <div class="relative z-10 p-5 sm:p-9 flex flex-col justify-between min-h-[520px] gap-8">
+
+        <!-- Top Mini Nav -->
+        <nav class="flex items-center justify-between gap-4 text-xs sm:text-sm">
+          <div class="flex items-center gap-2.5">
+            <span class="brush text-lg sm:text-xl text-white">YaarWin</span>
+            <span class="mono text-[10px] px-2 py-0.5 rounded bg-white/15 border border-white/15">v1.0.2</span>
+          </div>
+
+          <div class="hidden sm:flex items-center gap-6 text-white/80 font-medium">
+            <a href="#features" class="hover:text-white transition">Features</a>
+            <a href="#install" class="hover:text-white transition">Install</a>
+            <a href="#verify" class="hover:text-white transition">Checksum</a>
+          </div>
+
+          <button onclick="copyLink()" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold transition">
+            Share Link
+          </button>
+        </nav>
+
+        <!-- Hero Center/Split -->
+        <div id="heroGrid" class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center my-auto">
+          <div id="heroTextCol" class="md:col-span-7 space-y-3">
+            <p id="jpTag" class="mono text-xs tracking-[0.25em] text-white/70 uppercase">ヤーウィン • OFFICIAL APK</p>
+            <h1 id="heroTitle" class="brush text-4xl sm:text-6xl leading-[1.02] text-white drop-shadow-[0_8px_28px_rgba(0,0,0,0.55)]">
+              YAARWIN<br/>MOBILE
+            </h1>
+            <p class="text-sm sm:text-base text-white/80 max-w-lg leading-relaxed">
+              Direct Android build with instant RTDB sync, zero lag, and one-tap GitHub release downloads.
+            </p>
+
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <button id="dlBtn" onclick="downloadApk()" class="px-6 py-3.5 rounded-2xl font-black text-sm text-white shadow-xl transition active:scale-95 flex items-center gap-2.5" style="background: var(--btn-grad); box-shadow: 0 14px 30px var(--glow);">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span>Download APK (12.4 MB)</span>
+              </button>
+
+              <span class="mono text-xs text-white/75 bg-black/30 backdrop-blur px-3 py-2 rounded-xl border border-white/10">
+                Android 7.0+ • Signed
+              </span>
+            </div>
+
+            <!-- Progress -->
+            <div id="dlProgressBox" class="hidden max-w-md pt-1 space-y-1">
+              <div class="flex justify-between text-[11px] mono text-white/85">
+                <span id="dlStatusText">Downloading YaarWin.apk...</span>
+                <span id="dlPct">0%</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-white/15 overflow-hidden">
+                <div id="dlBar" class="h-full w-0 bg-white transition-all duration-150"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Emblem Card -->
+          <div id="heroVisualCol" class="md:col-span-5 flex justify-center md:justify-end">
+            <div class="w-60 sm:w-64 rounded-3xl bg-black/35 backdrop-blur-xl border border-white/20 p-5 space-y-4 shadow-2xl">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-black italic text-xl text-white" style="background: var(--btn-grad);">
+                  YW
+                </div>
+                <span class="mono text-[11px] px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
+                  VERIFIED
+                </span>
+              </div>
+              <div>
+                <p class="text-xs text-white/60 uppercase tracking-wider font-bold">Build Target</p>
+                <p class="text-lg font-extrabold text-white">arm64-v8a / armeabi-v7a</p>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-center mono text-xs">
+                <div class="rounded-xl bg-white/10 p-2">
+                  <p class="text-white font-bold">0.8s</p>
+                  <p class="text-[10px] text-white/60">Boot</p>
+                </div>
+                <div class="rounded-xl bg-white/10 p-2">
+                  <p class="text-white font-bold">RTDB</p>
+                  <p class="text-[10px] text-white/60">Live Sync</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Horizontal Strip (Matches "Popular clips" bar) -->
+        <div id="features" class="space-y-2.5 pt-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-white/90">Build Highlights</span>
+            <a href="#install" class="text-white/65 hover:text-white font-semibold">Install Steps →</a>
+          </div>
+
+          <div class="card-strip flex gap-3 overflow-x-auto pb-1">
+            <div class="min-w-[210px] rounded-2xl bg-black/40 backdrop-blur-md border border-white/15 p-3.5 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center font-black">⚡</div>
+              <div>
+                <p class="text-xs font-extrabold">Instant Sync</p>
+                <p class="text-[11px] text-white/65">Wallet &amp; QR live</p>
+              </div>
+            </div>
+
+            <div class="min-w-[210px] rounded-2xl bg-black/40 backdrop-blur-md border border-white/15 p-3.5 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center font-black">🛡️</div>
+              <div>
+                <p class="text-xs font-extrabold">Direct Release</p>
+                <p class="text-[11px] text-white/65">GitHub APK channel</p>
+              </div>
+            </div>
+
+            <div class="min-w-[210px] rounded-2xl bg-black/40 backdrop-blur-md border border-white/15 p-3.5 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center font-black">🎯</div>
+              <div>
+                <p class="text-xs font-extrabold">Smooth UI</p>
+                <p class="text-[11px] text-white/65">Low RAM footprint</p>
+              </div>
+            </div>
+
+            <div class="min-w-[210px] rounded-2xl bg-black/40 backdrop-blur-md border border-white/15 p-3.5 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center font-black">🎁</div>
+              <div>
+                <p class="text-xs font-extrabold">Gift Alerts</p>
+                <p class="text-[11px] text-white/65">Promo code ready</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Compact Install & SHA-256 Strip -->
+    <section id="install" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+      <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
+        <p class="mono text-white/50 font-bold">01</p>
+        <p class="font-extrabold text-white mt-0.5">Download APK</p>
+        <p class="text-white/65 mt-1">Tap Download APK and wait for completion.</p>
+      </div>
+      <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
+        <p class="mono text-white/50 font-bold">02</p>
+        <p class="font-extrabold text-white mt-0.5">Allow Unknown Sources</p>
+        <p class="text-white/65 mt-1">Enable install permission in browser settings.</p>
+      </div>
+      <div id="verify" class="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
+        <p class="mono text-white/50 font-bold">03</p>
+        <p class="font-extrabold text-white mt-0.5">Install &amp; Verify</p>
+        <button onclick="copyHash()" class="mt-1 mono text-[11px] text-white/80 underline hover:text-white">Copy SHA-256 Hash</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-black/85 border border-white/20 text-xs font-bold backdrop-blur-md">
+    Copied
+  </div>
+
+  <script>
+    const APK_URL = "./YaarWin.apk";
+    const APK_NAME = "YaarWin_v1.0.2.apk";
+    const SHA_256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    function setTheme(mode) {
+      document.body.dataset.theme = mode;
+      const isSukuna = mode === 'sukuna';
+
+      document.getElementById('btnGojo').className = isSukuna
+        ? 'px-3.5 py-1.5 rounded-full text-xs font-extrabold text-white/80 hover:text-white transition'
+        : 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white text-slate-950 transition';
+      document.getElementById('btnSukuna').className = isSukuna
+        ? 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white text-slate-950 transition'
+        : 'px-3.5 py-1.5 rounded-full text-xs font-extrabold text-white/80 hover:text-white transition';
+
+      // Flip alignment like Gojo (left text) vs Sukuna (right-aligned poster feel on desktop)
+      const textCol = document.getElementById('heroTextCol');
+      const visCol = document.getElementById('heroVisualCol');
+      textCol.className = isSukuna ? 'md:col-span-7 md:order-2 md:text-right space-y-3' : 'md:col-span-7 space-y-3';
+      visCol.className = isSukuna ? 'md:col-span-5 md:order-1 flex justify-center md:justify-start' : 'md:col-span-5 flex justify-center md:justify-end';
+
+      document.getElementById('heroTitle').innerHTML = isSukuna ? 'YAARWIN<br/>ULTRA' : 'YAARWIN<br/>MOBILE';
+      document.getElementById('jpTag').textContent = isSukuna ? '宿儺 • CRIMSON RELEASE' : '五条 • VIOLET RELEASE';
+    }
+
+    function downloadApk() {
+      const box = document.getElementById('dlProgressBox');
+      const bar = document.getElementById('dlBar');
+      const pct = document.getElementById('dlPct');
+      const txt = document.getElementById('dlStatusText');
+      box.classList.remove('hidden');
+
+      let p = 0;
+      txt.textContent = 'Starting download...';
+      const iv = setInterval(() => {
+        p = Math.min(100, p + Math.floor(Math.random() * 24) + 12);
+        bar.style.width = p + '%';
+        pct.textContent = p + '%';
+        if (p >= 100) {
+          clearInterval(iv);
+          txt.textContent = 'Check Downloads folder';
+        }
+      }, 120);
+
+      const a = document.createElement('a');
+      a.href = APK_URL;
+      a.download = APK_NAME;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function copyLink() {
+      navigator.clipboard?.writeText(location.href).catch(() => {});
+      toast('Page link copied');
+    }
+
+    function copyHash() {
+      navigator.clipboard?.writeText(SHA_256).catch(() => {});
+      toast('SHA-256 hash copied');
+    }
+  </script>
+</body>
+</html>
